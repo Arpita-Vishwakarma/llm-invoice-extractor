@@ -3,10 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice Extractor</title>
+    <title>Invoice Pro - Extract Invoice Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Mini Header */
+        header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a3a52;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* Main Container */
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a3a52;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a3a52;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Upload Area - Clickable */
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 48px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        .upload-area:hover {
+            border-color: #ff6b5b;
+            background: #fff5f3;
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #ff6b5b;
+            background: #fff5f3;
+            border-width: 2px;
+        }
+
+        .upload-area.has-file {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .upload-text {
+            color: #374151;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .upload-hint {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        .file-name {
+            color: #10b981;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #ff6b5b;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #e55a4a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 107, 91, 0.3);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid #ff6b5b;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .result-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a3a52;
+            word-break: break-word;
+        }
+
+        .result-value.empty {
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        .success-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: #10b981;
+            border-radius: 50%;
+            color: white;
+            text-align: center;
+            line-height: 24px;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 24px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .upload-area {
+                padding: 32px 20px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Welcome to Invoice Extractor</h1>
-    <p>This page will connect your frontend to the Django API.</p>
+    <!-- Mini Header -->
+    <header>
+        <div class="header-content">
+            <div>
+                <div class="logo">Invoice Pro</div>
+                <div class="header-subtitle">AI-Powered Invoice Extraction</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Extract Invoice Details</h1>
+            <p class="page-subtitle">Upload your invoice and let AI extract the key information</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm" class="card">
+            {% csrf_token %}
+            
+            <div class="section-title">Upload Invoice</div>
+            
+            <!-- Clickable Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <span class="upload-icon">📄</span>
+                <div class="upload-text">Click to upload or drag & drop</div>
+                <div class="upload-hint">PDF, JPG, or PNG (Max 10MB)</div>
+                <div class="file-name" id="fileName"></div>
+                <input type="file" name="invoice" id="fileInput" accept=".pdf,.jpg,.png,.jpeg" required>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="button-group">
+                <button type="submit" class="btn-primary" id="submitBtn">Extract Details</button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Processing your invoice...</div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage"></div>
+        </form>
+
+        <!-- Results Section -->
+        {% if data %}
+        <div class="card results show" id="results">
+            <div class="section-title"><span class="success-icon">✓</span>Extraction Complete</div>
+            
+            <div class="result-grid">
+                <div class="result-item">
+                    <div class="result-label">Invoice Date</div>
+                    <div class="result-value {% if data.invoice_date == '-' %}empty{% endif %}">
+                        {{ data.invoice_date }}
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Invoice Number</div>
+                    <div class="result-value {% if data.invoice_number == '-' %}empty{% endif %}">
+                        {{ data.invoice_number }}
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Amount</div>
+                    <div class="result-value {% if data.amount == '-' %}empty{% endif %}">
+                        {{ data.amount }}
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Due Date</div>
+                    <div class="result-value {% if data.due_date == '-' %}empty{% endif %}">
+                        {{ data.due_date }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group" style="margin-top: 24px;">
+                <button type="button" class="btn-secondary" onclick="location.reload()">Extract Another</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadForm = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const submitBtn = document.getElementById('submitBtn');
+        const fileName = document.getElementById('fileName');
+
+        // <CHANGE> Make upload area clickable to open file dialog
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateUploadAreaText(e.target.files[0].name);
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateUploadAreaText(files[0].name);
+            }
+        });
+
+        // Form submission
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!fileInput.files.length) {
+                showError('Please select a file');
+                return;
+            }
+
+            loading.style.display = 'block';
+            errorMessage.classList.remove('show');
+            submitBtn.disabled = true;
+
+            const formData = new FormData(uploadForm);
+            
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(html => {
+                document.open();
+                document.write(html);
+                document.close();
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                showError('An error occurred. Please try again.');
+                console.error('Error:', error);
+            });
+        });
+
+        function updateUploadAreaText(filename) {
+            fileName.textContent = '✓ ' + filename;
+            uploadArea.classList.add('has-file');
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+    </script>
 </body>
 </html>

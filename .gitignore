@@ -1,0 +1,8 @@
+# Django migrations
+*/migrations/
+
+# Static files
+staticfiles/
+
+# Environment files
+.env
