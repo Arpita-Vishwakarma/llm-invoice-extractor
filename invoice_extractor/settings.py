@@ -61,7 +61,7 @@ ROOT_URLCONF = 'invoice_extractor.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "invoices" / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
